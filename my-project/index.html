@@ -1,13 +1,993 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>my-project</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prajwala C — AI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+ 
+:root {
+  --ink: #0a0a0f;
+  --paper: #f5f3ee;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --teal: #1a8c8c;
+  --teal-light: #2ab8b8;
+  --cream: #f0ebe0;
+  --muted: #6b6560;
+  --border: rgba(201,168,76,0.2);
+}
+ 
+*, *::before, *::after {
+  margin: 0; padding: 0;
+  box-sizing: border-box;
+}
+ 
+html { scroll-behavior: smooth; }
+ 
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+ 
+/* ── Custom Cursor ── */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: all 0.15s ease;
+  opacity: 0.6;
+}
+ 
+/* ── Canvas bg ── */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.35;
+}
+ 
+/* ── Noise overlay ── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+}
+ 
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 60px;
+  background: linear-gradient(to bottom, rgba(10,10,15,0.9), transparent);
+}
+ 
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+ 
+.nav-links {
+  display: flex;
+  gap: 40px;
+  list-style: none;
+}
+ 
+.nav-links a {
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  transition: opacity 0.3s, color 0.3s;
+  position: relative;
+}
+ 
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0; right: 100%;
+  height: 1px;
+  background: var(--gold);
+  transition: right 0.3s ease;
+}
+ 
+.nav-links a:hover { opacity: 1; color: var(--gold); }
+.nav-links a:hover::after { right: 0; }
+ 
+/* ── SECTIONS ── */
+section {
+  position: relative;
+  z-index: 2;
+}
+ 
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 0 80px;
+  gap: 60px;
+}
+ 
+.hero-left {
+  opacity: 0;
+  transform: translateY(40px);
+  animation: fadeUp 1s ease 0.3s forwards;
+}
+ 
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--border);
+  padding: 8px 18px;
+  border-radius: 2px;
+  margin-bottom: 30px;
+}
+ 
+.hero-tag::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--gold);
+}
+ 
+h1.hero-name {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+}
+ 
+.name-line1 { display: block; color: var(--paper); }
+.name-line2 {
+  display: block;
+  -webkit-text-stroke: 1.5px var(--gold);
+  color: transparent;
+}
+ 
+.hero-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+ 
+.title-dot {
+  width: 8px; height: 8px;
+  background: var(--teal-light);
+  border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+ 
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.5; }
+}
+ 
+#typing-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--teal-light);
+  letter-spacing: 0.05em;
+}
+ 
+.cursor-blink {
+  display: inline-block;
+  width: 2px; height: 1.1em;
+  background: var(--teal-light);
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: blink 0.8s step-end infinite;
+}
+ 
+@keyframes blink { 50% { opacity: 0; } }
+ 
+.hero-desc {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 1rem;
+  max-width: 440px;
+  margin-bottom: 44px;
+}
+ 
+.hero-cta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+ 
+.btn-primary {
+  background: var(--gold);
+  color: var(--ink);
+  padding: 14px 32px;
+  border: none;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: none;
+  border-radius: 2px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+ 
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold-light);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+  z-index: -1;
+}
+ 
+.btn-primary:hover::before { transform: scaleX(1); }
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(201,168,76,0.3); }
+ 
+.btn-outline {
+  background: transparent;
+  color: var(--paper);
+  padding: 14px 32px;
+  border: 1px solid rgba(245,243,238,0.25);
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: none;
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+ 
+.btn-outline:hover {
+  border-color: var(--paper);
+  transform: translateY(-3px);
+  background: rgba(245,243,238,0.06);
+}
+ 
+/* Hero Right — Stats card */
+.hero-right {
+  opacity: 0;
+  transform: translateY(40px);
+  animation: fadeUp 1s ease 0.6s forwards;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+ 
+.stat-card {
+  background: rgba(245,243,238,0.03);
+  border: 1px solid rgba(245,243,238,0.08);
+  border-radius: 4px;
+  padding: 28px 32px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+ 
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--gold);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.4s ease;
+}
+ 
+.stat-card:hover { border-color: var(--border); transform: translateX(6px); }
+.stat-card:hover::before { transform: scaleY(1); }
+ 
+.stat-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+ 
+.stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--paper);
+}
+ 
+.stat-value span { color: var(--gold); }
+ 
+.skill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+ 
+.pill {
+  background: rgba(26,140,140,0.12);
+  border: 1px solid rgba(42,184,184,0.25);
+  color: var(--teal-light);
+  padding: 5px 14px;
+  border-radius: 2px;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+ 
+/* ── DIVIDER ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 80px;
+  margin: 40px 0;
+  opacity: 0.3;
+}
+ 
+.divider-line { flex: 1; height: 1px; background: var(--paper); }
+.divider-icon { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; }
+ 
+/* ── ABOUT / EXPERTISE ── */
+.section-expertise {
+  padding: 100px 80px;
+}
+ 
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 60px;
+}
+ 
+.section-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+ 
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+ 
+.section-title em {
+  font-style: italic;
+  -webkit-text-stroke: 1px var(--paper);
+  color: transparent;
+}
+ 
+.expertise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+ 
+.expertise-item {
+  background: rgba(245,243,238,0.02);
+  border: 1px solid rgba(245,243,238,0.06);
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+  cursor: none;
+}
+ 
+.expertise-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201,168,76,0.05), rgba(26,140,140,0.05));
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+ 
+.expertise-item:hover { background: rgba(245,243,238,0.04); }
+.expertise-item:hover::after { opacity: 1; }
+ 
+.expertise-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 20px;
+  opacity: 0.7;
+}
+ 
+.expertise-icon {
+  font-size: 2rem;
+  margin-bottom: 16px;
+  display: block;
+}
+ 
+.expertise-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--paper);
+}
+ 
+.expertise-desc {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+ 
+/* ── PROJECTS ── */
+.section-projects {
+  padding: 100px 80px;
+  background: rgba(245,243,238,0.015);
+}
+ 
+.projects-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px;
+  margin-top: 60px;
+}
+ 
+.project-card {
+  background: rgba(10,10,15,0.8);
+  border: 1px solid rgba(245,243,238,0.06);
+  padding: 44px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+  cursor: none;
+}
+ 
+.project-card:hover { transform: translateY(-4px); }
+ 
+.project-card.featured {
+  grid-row: span 2;
+  background: linear-gradient(135deg, rgba(201,168,76,0.06), rgba(10,10,15,0.9));
+  border-color: var(--border);
+}
+ 
+.project-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+ 
+.project-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+ 
+.project-card.featured .project-title {
+  font-size: 2rem;
+}
+ 
+.project-desc {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+ 
+.tech-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+ 
+.tech-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  background: rgba(245,243,238,0.05);
+  border: 1px solid rgba(245,243,238,0.1);
+  color: var(--muted);
+  border-radius: 2px;
+}
+ 
+.project-arrow {
+  position: absolute;
+  top: 40px; right: 40px;
+  font-size: 1.2rem;
+  opacity: 0.2;
+  transition: opacity 0.3s, transform 0.3s;
+}
+ 
+.project-card:hover .project-arrow {
+  opacity: 0.8;
+  transform: translate(4px, -4px);
+}
+ 
+/* ── CONTACT ── */
+.section-contact {
+  padding: 120px 80px;
+  text-align: center;
+}
+ 
+.contact-inner {
+  max-width: 700px;
+  margin: 0 auto;
+}
+ 
+.contact-giant {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 800;
+  line-height: 0.9;
+  margin: 30px 0 40px;
+  -webkit-text-stroke: 1px rgba(245,243,238,0.2);
+  color: transparent;
+}
+ 
+.contact-giant span {
+  -webkit-text-stroke: none;
+  color: var(--paper);
+}
+ 
+.contact-email {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 4px;
+  transition: border-color 0.3s;
+}
+ 
+.contact-email:hover { border-color: var(--gold); }
+ 
+.social-row {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 50px;
+}
+ 
+.social-link {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+ 
+.social-link:hover { color: var(--paper); }
+ 
+/* ── FOOTER ── */
+footer {
+  padding: 30px 80px;
+  border-top: 1px solid rgba(245,243,238,0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  position: relative;
+  z-index: 2;
+}
+ 
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+ 
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+ 
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+ 
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+ 
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 20px 30px; }
+  .hero { grid-template-columns: 1fr; padding: 100px 30px 60px; }
+  .hero-right { display: none; }
+  .section-expertise, .section-projects, .section-contact { padding: 80px 30px; }
+  .divider { padding: 0 30px; }
+  .expertise-grid { grid-template-columns: 1fr; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-card.featured { grid-row: span 1; }
+  footer { flex-direction: column; gap: 10px; padding: 24px 30px; }
+  .nav-links { display: none; }
+}
+ 
+</style>
+</head>
+<body>
+ 
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+ 
+<!-- Particle Canvas -->
+<canvas id="bg-canvas"></canvas>
+ 
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PC</div>
+  <ul class="nav-links">
+    <li><a href="#expertise">Expertise</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Available for opportunities</div>
+ 
+    <h1 class="hero-name">
+      <span class="name-line1">PRAJWALA</span>
+      <span class="name-line2">C.</span>
+    </h1>
+ 
+    <div class="hero-title-bar">
+      <div class="title-dot"></div>
+      <span id="typing-text"></span><span class="cursor-blink"></span>
+    </div>
+ 
+    <p class="hero-desc">
+      Building intelligent systems at the intersection of AI, Machine Learning,
+      and Computer Vision. Transforming complex problems into elegant, scalable solutions.
+    </p>
+ 
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">View Projects</button>
+      <button class="btn-outline">Download Resume</button>
+    </div>
+  </div>
+ 
+  <div class="hero-right">
+    <div class="stat-card">
+      <div class="stat-label">Primary Focus</div>
+      <div class="stat-value">AI <span>/</span> ML</div>
+      <div class="skill-pills" style="margin-top:14px">
+        <span class="pill">Deep Learning</span>
+        <span class="pill">Computer Vision</span>
+        <span class="pill">NLP</span>
+      </div>
+    </div>
+ 
+    <div class="stat-card">
+      <div class="stat-label">Core Stack</div>
+      <div class="skill-pills" style="margin-top:4px">
+        <span class="pill">Python</span>
+        <span class="pill">TensorFlow</span>
+        <span class="pill">PyTorch</span>
+        <span class="pill">OpenCV</span>
+        <span class="pill">Scikit-learn</span>
+        <span class="pill">HuggingFace</span>
+      </div>
+    </div>
+ 
+    <div class="stat-card">
+      <div class="stat-label">Engineering Approach</div>
+      <div class="stat-value" style="font-size:1.1rem; line-height:1.5; margin-top:6px">
+        "From prototype to production — <span>fast</span>."
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-icon">✦ expertise</div>
+  <div class="divider-line"></div>
+</div>
+ 
+<!-- EXPERTISE -->
+<section class="section-expertise" id="expertise">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">What I Do</div>
+      <h2 class="section-title">Core <em>Disciplines</em></h2>
+    </div>
+  </div>
+ 
+  <div class="expertise-grid">
+    <div class="expertise-item reveal">
+      <div class="expertise-num">01</div>
+      <span class="expertise-icon">🧠</span>
+      <div class="expertise-name">Machine Learning</div>
+      <div class="expertise-desc">Designing and training models that learn from data — from classical algorithms to modern ensemble methods and neural architectures.</div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:0.1s">
+      <div class="expertise-num">02</div>
+      <span class="expertise-icon">👁️</span>
+      <div class="expertise-name">Computer Vision</div>
+      <div class="expertise-desc">Building systems that interpret visual data — object detection, image segmentation, face recognition, and real-time video analytics.</div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:0.2s">
+      <div class="expertise-num">03</div>
+      <span class="expertise-icon">💬</span>
+      <div class="expertise-name">Natural Language</div>
+      <div class="expertise-desc">Leveraging transformers and LLMs for text classification, sentiment analysis, summarization, and conversational AI systems.</div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:0.3s">
+      <div class="expertise-num">04</div>
+      <span class="expertise-icon">🔗</span>
+      <div class="expertise-name">Deep Learning</div>
+      <div class="expertise-desc">Architecting CNNs, RNNs, and attention-based models with PyTorch and TensorFlow for high-performance inference pipelines.</div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:0.4s">
+      <div class="expertise-num">05</div>
+      <span class="expertise-icon">📊</span>
+      <div class="expertise-name">Data Engineering</div>
+      <div class="expertise-desc">Crafting robust data pipelines, feature engineering workflows, and EDA to extract signal from noise at scale.</div>
+    </div>
+    <div class="expertise-item reveal" style="transition-delay:0.5s">
+      <div class="expertise-num">06</div>
+      <span class="expertise-icon">🚀</span>
+      <div class="expertise-name">MLOps & Deployment</div>
+      <div class="expertise-desc">Taking models from Jupyter notebooks to production — API wrapping, containerisation, monitoring, and continuous retraining.</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- PROJECTS -->
+<section class="section-projects" id="projects">
+  <div class="section-header reveal">
+    <div>
+      <div class="section-label">Selected Work</div>
+      <h2 class="section-title">Recent <em>Projects</em></h2>
+    </div>
+  </div>
+ 
+  <div class="projects-grid">
+    <div class="project-card featured reveal">
+      <div class="project-arrow">↗</div>
+      <div class="project-tag">Featured · Computer Vision</div>
+      <div class="project-title">Real-Time Object Detection System</div>
+      <div class="project-desc">
+        End-to-end pipeline using YOLOv8 fine-tuned on custom datasets. Achieved 94% mAP with sub-30ms inference time on edge hardware. Deployed as a REST API serving 500+ requests/sec.
+      </div>
+      <div class="tech-stack">
+        <span class="tech-tag">PyTorch</span>
+        <span class="tech-tag">YOLOv8</span>
+        <span class="tech-tag">OpenCV</span>
+        <span class="tech-tag">FastAPI</span>
+        <span class="tech-tag">Docker</span>
+      </div>
+    </div>
+ 
+    <div class="project-card reveal" style="transition-delay:0.1s">
+      <div class="project-arrow">↗</div>
+      <div class="project-tag">NLP · Transformers</div>
+      <div class="project-title">Sentiment Intelligence Dashboard</div>
+      <div class="project-desc">Fine-tuned BERT model for multi-class sentiment analysis on social media data with real-time streaming dashboard.</div>
+      <div class="tech-stack">
+        <span class="tech-tag">HuggingFace</span>
+        <span class="tech-tag">Streamlit</span>
+        <span class="tech-tag">Kafka</span>
+      </div>
+    </div>
+ 
+    <div class="project-card reveal" style="transition-delay:0.2s">
+      <div class="project-arrow">↗</div>
+      <div class="project-tag">Predictive Analytics</div>
+      <div class="project-title">ML Forecasting Engine</div>
+      <div class="project-desc">Time-series forecasting with LSTM + XGBoost ensemble, reducing prediction error by 38% vs baseline.</div>
+      <div class="tech-stack">
+        <span class="tech-tag">TensorFlow</span>
+        <span class="tech-tag">XGBoost</span>
+        <span class="tech-tag">Pandas</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- CONTACT -->
+<section class="section-contact" id="contact">
+  <div class="contact-inner">
+    <div class="section-label reveal">Let's Build Something</div>
+    <div class="contact-giant reveal">
+      GET IN<br><span>TOUCH.</span>
+    </div>
+    <p class="reveal" style="color:var(--muted); font-size:0.95rem; line-height:1.8; max-width:440px; margin:0 auto 32px">
+      Open to full-time roles, freelance projects, and research collaborations in AI & ML.
+    </p>
+    <a class="contact-email reveal" href="mailto:prajwala@email.com">prajwala@email.com</a>
+    <div class="social-row reveal">
+      <a class="social-link" href="#">GitHub</a>
+      <a class="social-link" href="#">LinkedIn</a>
+      <a class="social-link" href="#">Kaggle</a>
+      <a class="social-link" href="#">Twitter</a>
+    </div>
+  </div>
+</section>
+ 
+<footer>
+  <span>© 2025 Prajwala C.</span>
+  <span>Built with precision & code.</span>
+</footer>
+ 
+<script>
+/* ── Cursor ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+ 
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+ 
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+ 
+document.querySelectorAll('button, a, .expertise-item, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    ring.style.transform = 'translate(-50%,-50%) scale(1.8)';
+    ring.style.borderColor = 'var(--gold)';
+  });
+  el.addEventListener('mouseleave', () => {
+    ring.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.borderColor = 'var(--gold)';
+  });
+});
+ 
+/* ── Canvas Particles ── */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+ 
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+ 
+const particles = [];
+const count = 80;
+ 
+for (let i = 0; i < count; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    color: Math.random() > 0.5 ? '#c9a84c' : '#2ab8b8'
+  });
+}
+ 
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+ 
+  // Connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(201,168,76,${0.12 * (1 - dist / 120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+ 
+  // Dots
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 0.7;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+ 
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+ 
+/* ── Typing Effect ── */
+const phrases = ['AI Engineer', 'ML Practitioner', 'Python Developer', 'Deep Learning Engineer', 'Problem Solver'];
+let pi = 0, ci = 0, deleting = false;
+const el = document.getElementById('typing-text');
+ 
+function type() {
+  const word = phrases[pi];
+  if (!deleting) {
+    el.textContent = word.slice(0, ++ci);
+    if (ci === word.length) { deleting = true; setTimeout(type, 1400); return; }
+  } else {
+    el.textContent = word.slice(0, --ci);
+    if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+  }
+  setTimeout(type, deleting ? 60 : 90);
+}
+setTimeout(type, 800);
+ 
+/* ── Scroll Reveal ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.1 });
+ 
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
 </html>
