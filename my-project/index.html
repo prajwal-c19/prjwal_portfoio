@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
- 
 :root {
   --ink: #0a0a0f;
   --paper: #f5f3ee;
@@ -20,11 +19,7 @@
   --border: rgba(201,168,76,0.2);
 }
  
-*, *::before, *::after {
-  margin: 0; padding: 0;
-  box-sizing: border-box;
-}
- 
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
  
 body {
@@ -97,6 +92,7 @@ nav {
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--gold);
+  cursor: none;
 }
  
 .nav-links {
@@ -114,6 +110,7 @@ nav {
   opacity: 0.7;
   transition: opacity 0.3s, color 0.3s;
   position: relative;
+  cursor: none;
 }
  
 .nav-links a::after {
@@ -127,11 +124,29 @@ nav {
  
 .nav-links a:hover { opacity: 1; color: var(--gold); }
 .nav-links a:hover::after { right: 0; }
+.nav-links a.active { opacity: 1; color: var(--gold); }
+.nav-links a.active::after { right: 0; }
  
-/* ── SECTIONS ── */
-section {
+/* ── PAGE SYSTEM ── */
+.page {
   position: relative;
   z-index: 2;
+  display: none;
+  min-height: 100vh;
+}
+ 
+.page.active {
+  display: block;
+}
+ 
+/* Page transition */
+.page-enter {
+  animation: pageEnter 0.5s ease forwards;
+}
+ 
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
  
 /* ── HERO ── */
@@ -282,6 +297,11 @@ h1.hero-name {
   cursor: none;
   border-radius: 2px;
   transition: all 0.3s;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
  
 .btn-outline:hover {
@@ -290,7 +310,7 @@ h1.hero-name {
   background: rgba(245,243,238,0.06);
 }
  
-/* Hero Right — Stats card */
+/* Hero Right */
 .hero-right {
   opacity: 0;
   transform: translateY(40px);
@@ -314,8 +334,7 @@ h1.hero-name {
   content: '';
   position: absolute;
   top: 0; left: 0;
-  width: 3px;
-  height: 100%;
+  width: 3px; height: 100%;
   background: var(--gold);
   transform: scaleY(0);
   transform-origin: bottom;
@@ -372,9 +391,9 @@ h1.hero-name {
 .divider-line { flex: 1; height: 1px; background: var(--paper); }
 .divider-icon { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; }
  
-/* ── ABOUT / EXPERTISE ── */
+/* ── EXPERTISE PAGE ── */
 .section-expertise {
-  padding: 100px 80px;
+  padding: 140px 80px 100px;
 }
  
 .section-header {
@@ -442,11 +461,7 @@ h1.hero-name {
   opacity: 0.7;
 }
  
-.expertise-icon {
-  font-size: 2rem;
-  margin-bottom: 16px;
-  display: block;
-}
+.expertise-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
  
 .expertise-name {
   font-family: 'Syne', sans-serif;
@@ -462,9 +477,9 @@ h1.hero-name {
   line-height: 1.7;
 }
  
-/* ── PROJECTS ── */
+/* ── PROJECTS PAGE ── */
 .section-projects {
-  padding: 100px 80px;
+  padding: 140px 80px 100px;
   background: rgba(245,243,238,0.015);
 }
  
@@ -510,9 +525,7 @@ h1.hero-name {
   line-height: 1.2;
 }
  
-.project-card.featured .project-title {
-  font-size: 2rem;
-}
+.project-card.featured .project-title { font-size: 2rem; }
  
 .project-desc {
   font-size: 0.88rem;
@@ -521,11 +534,7 @@ h1.hero-name {
   margin-bottom: 24px;
 }
  
-.tech-stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+.tech-stack { display: flex; flex-wrap: wrap; gap: 8px; }
  
 .tech-tag {
   font-size: 0.7rem;
@@ -546,21 +555,77 @@ h1.hero-name {
   transition: opacity 0.3s, transform 0.3s;
 }
  
-.project-card:hover .project-arrow {
-  opacity: 0.8;
-  transform: translate(4px, -4px);
-}
+.project-card:hover .project-arrow { opacity: 0.8; transform: translate(4px, -4px); }
  
-/* ── CONTACT ── */
+/* skills page */
+
+.skills-showcase{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:25px;
+  margin-top:50px;
+}
+
+.skill-card{
+  position:relative;
+  overflow:hidden;
+  padding:35px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.03);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(201,168,76,0.15);
+  transition:all .4s ease;
+}
+
+.skill-card::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+      135deg,
+      rgba(201,168,76,0.08),
+      rgba(42,184,184,0.05)
+  );
+  opacity:0;
+  transition:.4s;
+}
+
+.skill-card:hover{
+  transform:translateY(-10px);
+  border-color:var(--gold);
+  box-shadow:0 20px 40px rgba(0,0,0,.3);
+}
+
+.skill-card:hover::before{
+  opacity:1;
+}
+
+.skill-icon{
+  font-size:2.5rem;
+  margin-bottom:15px;
+}
+
+.skill-card h3{
+  font-family:'Syne',sans-serif;
+  color:var(--paper);
+  margin-bottom:12px;
+}
+
+.skill-card p{
+  color:var(--muted);
+  line-height:1.7;
+}
+/* ── CONTACT PAGE ── */
 .section-contact {
   padding: 120px 80px;
   text-align: center;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
  
-.contact-inner {
-  max-width: 700px;
-  margin: 0 auto;
-}
+.contact-inner { max-width: 700px; margin: 0 auto; }
  
 .contact-giant {
   font-family: 'Syne', sans-serif;
@@ -586,6 +651,7 @@ h1.hero-name {
   border-bottom: 1px solid var(--border);
   padding-bottom: 4px;
   transition: border-color 0.3s;
+  cursor: none;
 }
  
 .contact-email:hover { border-color: var(--gold); }
@@ -604,6 +670,7 @@ h1.hero-name {
   color: var(--muted);
   text-decoration: none;
   transition: color 0.3s;
+  cursor: none;
 }
  
 .social-link:hover { color: var(--paper); }
@@ -620,6 +687,25 @@ footer {
   letter-spacing: 0.08em;
   position: relative;
   z-index: 2;
+}
+
+.footer-badge {
+  padding: 6px 14px;
+  border: 1px solid rgba(201,168,76,0.25);
+  background: rgba(201,168,76,0.08);
+  color: var(--gold);
+  border-radius: 20px;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: 'Syne', sans-serif;
+  transition: all 0.3s ease;
+}
+
+.footer-badge:hover {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.15);
+  transform: translateY(-2px);
 }
  
 /* ── ANIMATIONS ── */
@@ -648,225 +734,313 @@ footer {
   nav { padding: 20px 30px; }
   .hero { grid-template-columns: 1fr; padding: 100px 30px 60px; }
   .hero-right { display: none; }
-  .section-expertise, .section-projects, .section-contact { padding: 80px 30px; }
+  .section-expertise, .section-projects, .section-contact { padding: 100px 30px 60px; }
   .divider { padding: 0 30px; }
   .expertise-grid { grid-template-columns: 1fr; }
   .projects-grid { grid-template-columns: 1fr; }
   .project-card.featured { grid-row: span 1; }
   footer { flex-direction: column; gap: 10px; padding: 24px 30px; }
-  .nav-links { display: none; }
+  .nav-links {
+  display: flex;
+  gap: 40px;
+  list-style: none;
 }
- 
+}
 </style>
 </head>
 <body>
  
-<!-- Custom Cursor -->
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursor-ring"></div>
- 
-<!-- Particle Canvas -->
 <canvas id="bg-canvas"></canvas>
  
 <!-- NAV -->
 <nav>
-  <div class="nav-logo">PC</div>
+  <div class="nav-logo" onclick="showPage('home')" style="cursor:none">PC</div>
+
   <ul class="nav-links">
-    <li><a href="#expertise">Expertise</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#contact">Contact</a></li>
+    <li><a href="#" data-page="expertise" onclick="showPage('expertise'); return false;">Expertise</a></li>
+    <li><a href="#" data-page="projects" onclick="showPage('projects'); return false;">Projects</a></li>
+    <li><a href="#" data-page="skills" onclick="showPage('skills'); return false;">Skills</a></li>
+    <li><a href="#" data-page="contact" onclick="showPage('contact'); return false;">Contact</a></li>
   </ul>
 </nav>
  
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-left">
-    <div class="hero-tag">Available for opportunities</div>
- 
-    <h1 class="hero-name">
-      <span class="name-line1">PRAJWALA</span>
-      <span class="name-line2">C.</span>
-    </h1>
- 
-    <div class="hero-title-bar">
-      <div class="title-dot"></div>
-      <span id="typing-text"></span><span class="cursor-blink"></span>
-    </div>
- 
-    <p class="hero-desc">
-      Building intelligent systems at the intersection of AI, Machine Learning,
-      and Computer Vision. Transforming complex problems into elegant, scalable solutions.
-    </p>
- 
-    <div class="hero-cta">
-      <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">View Projects</button>
-      <button class="btn-outline">Download Resume</button>
-    </div>
-  </div>
- 
-  <div class="hero-right">
-    <div class="stat-card">
-      <div class="stat-label">Primary Focus</div>
-      <div class="stat-value">AI <span>/</span> ML</div>
-      <div class="skill-pills" style="margin-top:14px">
-        <span class="pill">Deep Learning</span>
-        <span class="pill">Computer Vision</span>
-        <span class="pill">NLP</span>
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">Available for opportunities</div>
+      <h1 class="hero-name">
+        <span class="name-line1">PRAJWALA</span>
+        <span class="name-line2">C.</span>
+      </h1>
+      <div class="hero-title-bar">
+        <div class="title-dot"></div>
+        <span id="typing-text"></span><span class="cursor-blink"></span>
+      </div>
+      <p class="hero-desc">
+        Building intelligent systems at the intersection of AI, Machine Learning,
+        and Computer Vision. Transforming complex problems into elegant, scalable solutions.
+      </p>
+      <div class="hero-cta">
+          <button class="btn-primary" onclick="showPage('projects')">
+            View Projects
+          </button>
+
+         <a href="resume.pdf" target="_blank" class="btn-outline">
+            👁 View Resume
+        </a>
+
+        <a href="resume.pdf" download class="btn-outline">
+           ⬇ Download Resume
+          </a>
       </div>
     </div>
  
-    <div class="stat-card">
-      <div class="stat-label">Core Stack</div>
-      <div class="skill-pills" style="margin-top:4px">
-        <span class="pill">Python</span>
-        <span class="pill">TensorFlow</span>
-        <span class="pill">PyTorch</span>
-        <span class="pill">OpenCV</span>
-        <span class="pill">Scikit-learn</span>
-        <span class="pill">HuggingFace</span>
+    <div class="hero-right">
+      <div class="stat-card">
+        <div class="stat-label">Primary Focus</div>
+        <div class="stat-value">AI <span>/</span> ML</div>
+        <div class="skill-pills" style="margin-top:14px">
+          <span class="pill">Deep Learning</span>
+          <span class="pill">Computer Vision</span>
+          <span class="pill">NLP</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Core Stack</div>
+        <div class="skill-pills" style="margin-top:4px">
+          <span class="pill">Python</span>
+          <span class="pill">TensorFlow</span>
+          <span class="pill">PyTorch</span>
+          <span class="pill">OpenCV</span>
+          <span class="pill">Scikit-learn</span>
+          <span class="pill">HuggingFace</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Engineering Approach</div>
+        <div class="stat-value" style="font-size:1.1rem; line-height:1.5; margin-top:6px">
+          "From prototype to production — <span>fast</span>."
+        </div>
       </div>
     </div>
- 
-    <div class="stat-card">
-      <div class="stat-label">Engineering Approach</div>
-      <div class="stat-value" style="font-size:1.1rem; line-height:1.5; margin-top:6px">
-        "From prototype to production — <span>fast</span>."
-      </div>
-    </div>
-  </div>
-</section>
- 
-<div class="divider">
-  <div class="divider-line"></div>
-  <div class="divider-icon">✦ expertise</div>
-  <div class="divider-line"></div>
+  </section>
+  <footer>
+  <span>© 2025 Prajwala C.</span>
+
+  <span class="footer-badge">
+     ⚡Built with HTML • CSS • JavaScript
+  </span>
+</footer>
 </div>
  
-<!-- EXPERTISE -->
-<section class="section-expertise" id="expertise">
-  <div class="section-header reveal">
-    <div>
-      <div class="section-label">What I Do</div>
-      <h2 class="section-title">Core <em>Disciplines</em></h2>
-    </div>
-  </div>
- 
-  <div class="expertise-grid">
-    <div class="expertise-item reveal">
-      <div class="expertise-num">01</div>
-      <span class="expertise-icon">🧠</span>
-      <div class="expertise-name">Machine Learning</div>
-      <div class="expertise-desc">Designing and training models that learn from data — from classical algorithms to modern ensemble methods and neural architectures.</div>
-    </div>
-    <div class="expertise-item reveal" style="transition-delay:0.1s">
-      <div class="expertise-num">02</div>
-      <span class="expertise-icon">👁️</span>
-      <div class="expertise-name">Computer Vision</div>
-      <div class="expertise-desc">Building systems that interpret visual data — object detection, image segmentation, face recognition, and real-time video analytics.</div>
-    </div>
-    <div class="expertise-item reveal" style="transition-delay:0.2s">
-      <div class="expertise-num">03</div>
-      <span class="expertise-icon">💬</span>
-      <div class="expertise-name">Natural Language</div>
-      <div class="expertise-desc">Leveraging transformers and LLMs for text classification, sentiment analysis, summarization, and conversational AI systems.</div>
-    </div>
-    <div class="expertise-item reveal" style="transition-delay:0.3s">
-      <div class="expertise-num">04</div>
-      <span class="expertise-icon">🔗</span>
-      <div class="expertise-name">Deep Learning</div>
-      <div class="expertise-desc">Architecting CNNs, RNNs, and attention-based models with PyTorch and TensorFlow for high-performance inference pipelines.</div>
-    </div>
-    <div class="expertise-item reveal" style="transition-delay:0.4s">
-      <div class="expertise-num">05</div>
-      <span class="expertise-icon">📊</span>
-      <div class="expertise-name">Data Engineering</div>
-      <div class="expertise-desc">Crafting robust data pipelines, feature engineering workflows, and EDA to extract signal from noise at scale.</div>
-    </div>
-    <div class="expertise-item reveal" style="transition-delay:0.5s">
-      <div class="expertise-num">06</div>
-      <span class="expertise-icon">🚀</span>
-      <div class="expertise-name">MLOps & Deployment</div>
-      <div class="expertise-desc">Taking models from Jupyter notebooks to production — API wrapping, containerisation, monitoring, and continuous retraining.</div>
-    </div>
-  </div>
-</section>
- 
-<!-- PROJECTS -->
-<section class="section-projects" id="projects">
-  <div class="section-header reveal">
-    <div>
-      <div class="section-label">Selected Work</div>
-      <h2 class="section-title">Recent <em>Projects</em></h2>
-    </div>
-  </div>
- 
-  <div class="projects-grid">
-    <div class="project-card featured reveal">
-      <div class="project-arrow">↗</div>
-      <div class="project-tag">Featured · Computer Vision</div>
-      <div class="project-title">Real-Time Object Detection System</div>
-      <div class="project-desc">
-        End-to-end pipeline using YOLOv8 fine-tuned on custom datasets. Achieved 94% mAP with sub-30ms inference time on edge hardware. Deployed as a REST API serving 500+ requests/sec.
-      </div>
-      <div class="tech-stack">
-        <span class="tech-tag">PyTorch</span>
-        <span class="tech-tag">YOLOv8</span>
-        <span class="tech-tag">OpenCV</span>
-        <span class="tech-tag">FastAPI</span>
-        <span class="tech-tag">Docker</span>
+<!-- EXPERTISE PAGE -->
+<div class="page" id="page-expertise">
+  <section class="section-expertise">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">What I Do</div>
+        <h2 class="section-title">Core <em>Disciplines</em></h2>
       </div>
     </div>
- 
-    <div class="project-card reveal" style="transition-delay:0.1s">
-      <div class="project-arrow">↗</div>
-      <div class="project-tag">NLP · Transformers</div>
-      <div class="project-title">Sentiment Intelligence Dashboard</div>
-      <div class="project-desc">Fine-tuned BERT model for multi-class sentiment analysis on social media data with real-time streaming dashboard.</div>
-      <div class="tech-stack">
-        <span class="tech-tag">HuggingFace</span>
-        <span class="tech-tag">Streamlit</span>
-        <span class="tech-tag">Kafka</span>
+    <div class="expertise-grid">
+      <div class="expertise-item reveal">
+        <div class="expertise-num">01</div>
+        <span class="expertise-icon">🧠</span>
+        <div class="expertise-name">Machine Learning</div>
+        <div class="expertise-desc">Designing and training models that learn from data — from classical algorithms to modern ensemble methods and neural architectures.</div>
+      </div>
+      <div class="expertise-item reveal" style="transition-delay:0.1s">
+        <div class="expertise-num">02</div>
+        <span class="expertise-icon">👁️</span>
+        <div class="expertise-name">Computer Vision</div>
+        <div class="expertise-desc">Building systems that interpret visual data — object detection, image segmentation, face recognition, and real-time video analytics.</div>
+      </div>
+      <div class="expertise-item reveal" style="transition-delay:0.2s">
+        <div class="expertise-num">03</div>
+        <span class="expertise-icon">💬</span>
+        <div class="expertise-name">Natural Language</div>
+        <div class="expertise-desc">Leveraging transformers and LLMs for text classification, sentiment analysis, summarization, and conversational AI systems.</div>
+      </div>
+      <div class="expertise-item reveal" style="transition-delay:0.3s">
+        <div class="expertise-num">04</div>
+        <span class="expertise-icon">🔗</span>
+        <div class="expertise-name">Deep Learning</div>
+        <div class="expertise-desc">Architecting CNNs, RNNs, and attention-based models with PyTorch and TensorFlow for high-performance inference pipelines.</div>
+      </div>
+      <div class="expertise-item reveal" style="transition-delay:0.4s">
+        <div class="expertise-num">05</div>
+        <span class="expertise-icon">📊</span>
+        <div class="expertise-name">Data Engineering</div>
+        <div class="expertise-desc">Crafting robust data pipelines, feature engineering workflows, and EDA to extract signal from noise at scale.</div>
+      </div>
+      <div class="expertise-item reveal" style="transition-delay:0.5s">
+        <div class="expertise-num">06</div>
+        <span class="expertise-icon">🚀</span>
+        <div class="expertise-name">MLOps & Deployment</div>
+        <div class="expertise-desc">Taking models from Jupyter notebooks to production — API wrapping, containerisation, monitoring, and continuous retraining.</div>
       </div>
     </div>
- 
-    <div class="project-card reveal" style="transition-delay:0.2s">
-      <div class="project-arrow">↗</div>
-      <div class="project-tag">Predictive Analytics</div>
-      <div class="project-title">ML Forecasting Engine</div>
-      <div class="project-desc">Time-series forecasting with LSTM + XGBoost ensemble, reducing prediction error by 38% vs baseline.</div>
-      <div class="tech-stack">
-        <span class="tech-tag">TensorFlow</span>
-        <span class="tech-tag">XGBoost</span>
-        <span class="tech-tag">Pandas</span>
-      </div>
-    </div>
-  </div>
-</section>
- 
-<!-- CONTACT -->
-<section class="section-contact" id="contact">
-  <div class="contact-inner">
-    <div class="section-label reveal">Let's Build Something</div>
-    <div class="contact-giant reveal">
-      GET IN<br><span>TOUCH.</span>
-    </div>
-    <p class="reveal" style="color:var(--muted); font-size:0.95rem; line-height:1.8; max-width:440px; margin:0 auto 32px">
-      Open to full-time roles, freelance projects, and research collaborations in AI & ML.
-    </p>
-    <a class="contact-email reveal" href="mailto:prajwala@email.com">prajwala@email.com</a>
-    <div class="social-row reveal">
-      <a class="social-link" href="#">GitHub</a>
-      <a class="social-link" href="#">LinkedIn</a>
-      <a class="social-link" href="#">Kaggle</a>
-      <a class="social-link" href="#">Twitter</a>
-    </div>
-  </div>
-</section>
- 
-<footer>
+  </section>
+  <footer>
   <span>© 2025 Prajwala C.</span>
-  <span>Built with precision & code.</span>
+
+  <span class="footer-badge">
+     ⚡Built with HTML • CSS • JavaScript
+  </span>
 </footer>
+</div>
+
+<!--Skills Page-->
+<div class="page" id="page-skills">
+  <section class="section-expertise">
+
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">Technical Arsenal</div>
+        <h2 class="section-title">AI <em>Toolbox</em></h2>
+      </div>
+    </div>
+
+    <div class="ai-stats reveal">
+
+  
+
+<div class="skills-showcase">
+
+    <div class="skills-showcase">
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">🐍</div>
+        <h3>Python</h3>
+        <p>Core language for AI, ML and backend development.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">🧠</div>
+        <h3>Machine Learning</h3>
+        <p>Supervised, Unsupervised and Ensemble Models.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">👁️</div>
+        <h3>Computer Vision</h3>
+        <p>Object Detection, Segmentation and Image Analytics.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">💬</div>
+        <h3>NLP & LLMs</h3>
+        <p>Transformers, BERT, Prompt Engineering.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">⚡</div>
+        <h3>TensorFlow</h3>
+        <p>Deep learning model development and deployment.</p>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-icon">🚀</div>
+        <h3>PyTorch</h3>
+        <p>Research-focused neural network experimentation.</p>
+      </div>
+
+    </div>
+
+  </section>
+</div>
+ 
+<!-- PROJECTS PAGE -->
+<div class="page" id="page-projects">
+  <section class="section-projects">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-label">Selected Work</div>
+        <h2 class="section-title">Recent <em>Projects</em></h2>
+      </div>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card featured reveal">
+        <div class="project-arrow">↗</div>
+        <div class="project-tag">Featured · Computer Vision</div>
+        <div class="project-title">Real-Time Object Detection System</div>
+        <div class="project-desc">
+          End-to-end pipeline using YOLOv8 fine-tuned on custom datasets. Achieved 94% mAP with sub-30ms inference time on edge hardware. Deployed as a REST API serving 500+ requests/sec.
+        </div>
+        <div class="tech-stack">
+          <span class="tech-tag">PyTorch</span>
+          <span class="tech-tag">YOLOv8</span>
+          <span class="tech-tag">OpenCV</span>
+          <span class="tech-tag">FastAPI</span>
+          <span class="tech-tag">Docker</span>
+        </div>
+      </div>
+      <div class="project-card reveal" style="transition-delay:0.1s">
+        <div class="project-arrow">↗</div>
+        <div class="project-tag">NLP · Transformers</div>
+        <div class="project-title">Sentiment Intelligence Dashboard</div>
+        <div class="project-desc">Fine-tuned BERT model for multi-class sentiment analysis on social media data with real-time streaming dashboard.</div>
+        <div class="tech-stack">
+          <span class="tech-tag">HuggingFace</span>
+          <span class="tech-tag">Streamlit</span>
+          <span class="tech-tag">Kafka</span>
+        </div>
+      </div>
+      <div class="project-card reveal" style="transition-delay:0.2s">
+        <div class="project-arrow">↗</div>
+        <div class="project-tag">Predictive Analytics</div>
+        <div class="project-title">ML Forecasting Engine</div>
+        <div class="project-desc">Time-series forecasting with LSTM + XGBoost ensemble, reducing prediction error by 38% vs baseline.</div>
+        <div class="tech-stack">
+          <span class="tech-tag">TensorFlow</span>
+          <span class="tech-tag">XGBoost</span>
+          <span class="tech-tag">Pandas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer>
+  <span>© 2025 Prajwala C.</span>
+
+  <span class="footer-badge">
+     ⚡Built with HTML • CSS • JavaScript
+  </span>
+</footer>
+</div>
+ 
+<!-- CONTACT PAGE -->
+<div class="page" id="page-contact">
+  <section class="section-contact">
+    <div class="contact-inner">
+      <div class="section-label reveal">Let's Build Something</div>
+      <div class="contact-giant reveal">
+        GET IN<br><span>TOUCH.</span>
+      </div>
+      <p class="reveal" style="color:var(--muted); font-size:0.95rem; line-height:1.8; max-width:440px; margin:0 auto 32px">
+        Open to full-time roles, freelance projects, and research collaborations in AI & ML.
+      </p>
+      <a class="contact-email" href="mailto:prajwalkunder94@gmail.com">
+  prajwalkunder94@gmail.com
+</a>
+
+<div class="social-row">
+  <a class="social-link" href="https://github.com/prajwal-c19" target="_blank">GitHub</a>
+  <a class="social-link" href="YOUR_LINKEDIN_URL" target="_blank">LinkedIn</a>
+  <a class="social-link" href="https://www.kaggle.com/prajwala19" target="_blank">Kaggle</a>
+</div>
+    </div>
+  </section>
+  <footer>
+  <span>© 2025 Prajwala C.</span>
+
+  <span class="footer-badge">
+     ⚡Built with HTML • CSS • JavaScript
+  </span>
+</footer>
+</div>
  
 <script>
 /* ── Cursor ── */
@@ -889,16 +1063,19 @@ function animRing() {
 }
 animRing();
  
-document.querySelectorAll('button, a, .expertise-item, .project-card').forEach(el => {
-  el.addEventListener('mouseenter', () => {
-    ring.style.transform = 'translate(-50%,-50%) scale(1.8)';
-    ring.style.borderColor = 'var(--gold)';
+function updateCursorTargets() {
+  document.querySelectorAll('button, a, .expertise-item, .project-card, .stat-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.transform = 'translate(-50%,-50%) scale(1.8)';
+      ring.style.borderColor = 'var(--gold)';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.borderColor = 'var(--gold)';
+    });
   });
-  el.addEventListener('mouseleave', () => {
-    ring.style.transform = 'translate(-50%,-50%) scale(1)';
-    ring.style.borderColor = 'var(--gold)';
-  });
-});
+}
+updateCursorTargets();
  
 /* ── Canvas Particles ── */
 const canvas = document.getElementById('bg-canvas');
@@ -912,9 +1089,7 @@ resize();
 window.addEventListener('resize', resize);
  
 const particles = [];
-const count = 80;
- 
-for (let i = 0; i < count; i++) {
+for (let i = 0; i < 80; i++) {
   particles.push({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
@@ -927,8 +1102,6 @@ for (let i = 0; i < count; i++) {
  
 function drawParticles() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
- 
-  // Connections
   for (let i = 0; i < particles.length; i++) {
     for (let j = i + 1; j < particles.length; j++) {
       const dx = particles[i].x - particles[j].x;
@@ -944,8 +1117,6 @@ function drawParticles() {
       }
     }
   }
- 
-  // Dots
   particles.forEach(p => {
     p.x += p.vx; p.y += p.vy;
     if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
@@ -957,7 +1128,6 @@ function drawParticles() {
     ctx.fill();
     ctx.globalAlpha = 1;
   });
- 
   requestAnimationFrame(drawParticles);
 }
 drawParticles();
@@ -965,29 +1135,67 @@ drawParticles();
 /* ── Typing Effect ── */
 const phrases = ['AI Engineer', 'ML Practitioner', 'Python Developer', 'Deep Learning Engineer', 'Problem Solver'];
 let pi = 0, ci = 0, deleting = false;
-const el = document.getElementById('typing-text');
+const typingEl = document.getElementById('typing-text');
  
 function type() {
   const word = phrases[pi];
   if (!deleting) {
-    el.textContent = word.slice(0, ++ci);
+    typingEl.textContent = word.slice(0, ++ci);
     if (ci === word.length) { deleting = true; setTimeout(type, 1400); return; }
   } else {
-    el.textContent = word.slice(0, --ci);
+    typingEl.textContent = word.slice(0, --ci);
     if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
   }
   setTimeout(type, deleting ? 60 : 90);
 }
 setTimeout(type, 800);
  
-/* ── Scroll Reveal ── */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('visible'); }
-  });
-}, { threshold: 0.1 });
+/* ── Page Navigation ── */
+let currentPage = 'home';
  
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+function showPage(pageId) {
+  // Hide current
+  const current = document.getElementById('page-' + currentPage);
+  if (current) current.classList.remove('active');
+ 
+  // Show new
+  const next = document.getElementById('page-' + pageId);
+  if (!next) return;
+  next.classList.add('active');
+  next.classList.remove('page-enter');
+  void next.offsetWidth; // force reflow
+  next.classList.add('page-enter');
+ 
+  // Scroll to top
+  window.scrollTo({ top: 0 });
+ 
+  currentPage = pageId;
+ 
+  // Update nav active state
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === pageId);
+  });
+ 
+  // Trigger reveal animations for the new page
+  setTimeout(() => triggerReveals(next), 50);
+}
+ 
+/* ── Scroll Reveal ── */
+function triggerReveals(container) {
+  const revealEls = container.querySelectorAll('.reveal');
+  revealEls.forEach(el => el.classList.remove('visible'));
+ 
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+ 
+  revealEls.forEach(el => observer.observe(el));
+}
+ 
+// Init reveals for home page (already visible)
+triggerReveals(document.getElementById('page-home'));
 </script>
 </body>
 </html>
